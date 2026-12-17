@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Predictions Audit{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Administration</p>
+    <h1>Predictions audit</h1>
+  </div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('reports.generate') }}">
+      <input type="hidden" name="format" value="csv">
+      <button class="button secondary small" type="submit">Export CSV</button>
+    </form>
+    <form method="post" action="{{ url_for('reports.generate') }}">
+      <input type="hidden" name="format" value="xlsx">
+      <button class="button secondary small" type="submit">Export Excel</button>
+    </form>
+  </div>
+</div>
+
+{% include "admin/_tabs.html" %}
+
+<form class="filter admin-filter" method="get">
+  <label>Search file or user
+    <input type="search" name="q" value="{{ q }}" placeholder="Filename, name, or email...">
+  </label>
+  <label>Media type
+    <select name="media_type">
+      <option value="">All types</option>
+      <option value="image" {{ 'selected' if media_type == 'image' }}>Image</option>
+      <option value="video" {{ 'selected' if media_type == 'video' }}>Video</option>
+    </select>
+  </label>
+  <label class="check admin-check">
+    <input type="checkbox" name="violations" value="1" {{ 'checked' if violations_only }}> Violations only
+  </label>
+  <button class="button small" type="submit">Filter</button>
+  {% if q or media_type or violations_only %}
+    <a class="button small secondary" href="{{ url_for('admin.predictions') }}">Reset</a>
+  {% endif %}
+</form>
+
+<section class="panel">
+  {% if pagination['items'] %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>User</th><th>File</th><th>Type</th>
+          <th>Helmet</th><th>No helmet</th><th>Licence</th><th>Confidence</th><th>Date</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pred in pagination['items'] %}
+        <tr>
+          <td>#{{ pred.id }}</td>
+          <td>{{ pred.user.email if pred.user else 'User #' ~ pred.user_id }}</td>
+          <td>{{ pred.original_filename }}</td>
+          <td><span class="badge badge-licence">{{ pred.media_type|capitalize }}</span></td>
+          <td><span class="badge badge-with-helmet">{{ pred.helmet_count }}</span></td>
+          <td><span class="badge badge-without-helmet">{{ pred.no_helmet_count }}</span></td>
+          <td>{{ pred.licence_count }}</td>
+          <td>{{ "%.1f"|format(pred.average_confidence * 100) }}%</td>
+          <td>{{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <div class="actions">
+              <a class="button small secondary" href="{{ url_for('history.detail', prediction_id=pred.id) }}">Inspect</a>
+              <form method="post" action="{{ url_for('admin.delete_prediction', prediction_id=pred.id) }}" onsubmit="return confirm('Delete this prediction?')">
+                <button class="button small danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    {% if pagination.has_prev %}<a class="button small secondary" href="{{ url_for('admin.predictions', page=pagination.page-1, q=q, media_type=media_type, violations='1' if violations_only else '') }}">Previous</a>{% endif %}
+    <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    {% if pagination.has_next %}<a class="button small secondary" href="{{ url_for('admin.predictions', page=pagination.page+1, q=q, media_type=media_type, violations='1' if violations_only else '') }}">Next</a>{% endif %}
+  </div>
+  {% else %}
+  <p class="empty">No predictions match the selected filters.</p>
+  {% endif %}
+</section>
+{% endblock %}

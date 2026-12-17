@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Records</p>
+    <h1>Prediction history</h1>
+  </div>
+  <a class="button" href="{{ url_for('prediction.upload') }}">New detection</a>
+</div>
+<form class="filter" method="get">
+  <label>Media type
+    <select name="media_type">
+      <option value="">All</option>
+      <option value="image" {{ 'selected' if media_type == 'image' }}>Image</option>
+      <option value="video" {{ 'selected' if media_type == 'video' }}>Video</option>
+    </select>
+  </label>
+  <button class="button small" type="submit">Filter</button>
+</form>
+<section class="panel">
+{% if pagination['items'] %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>File</th><th>Type</th><th>Helmet</th><th>No helmet</th><th>Licence</th><th>Date</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for prediction in pagination['items'] %}
+      <tr>
+        <td>{{ prediction.original_filename }}</td>
+        <td><span class="badge badge-licence">{{ prediction.media_type|capitalize }}</span></td>
+        <td><span class="badge badge-with-helmet">{{ prediction.helmet_count }}</span></td>
+        <td><span class="badge badge-without-helmet">{{ prediction.no_helmet_count }}</span></td>
+        <td>{{ prediction.licence_count }}</td>
+        <td>{{ prediction.created_at.strftime('%Y-%m-%d') }}</td>
+        <td><a class="button small secondary" href="{{ url_for('history.detail', prediction_id=prediction.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="pagination">
+  {% if pagination.has_prev %}<a class="button small secondary" href="{{ url_for('history.list_predictions', page=pagination.page-1, media_type=media_type) }}">Previous</a>{% endif %}
+  <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a class="button small secondary" href="{{ url_for('history.list_predictions', page=pagination.page+1, media_type=media_type) }}">Next</a>{% endif %}
+</div>
+{% else %}
+<p class="empty">No matching predictions.</p>
+{% endif %}
+</section>
+{% endblock %}

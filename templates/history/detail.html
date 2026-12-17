@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Prediction {{ prediction.id }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Prediction #{{ prediction.id }}</p>
+    <h1>{{ prediction.original_filename }}</h1>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{{ url_for('history.list_predictions') }}">Back to history</a>
+    <form method="post" action="{{ url_for('history.delete', prediction_id=prediction.id) }}" onsubmit="return confirm('Delete this prediction?')">
+      <button class="button danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<section class="detail-grid">
+  <div class="panel media-panel">
+    {% if prediction.media_type == 'image' %}
+      <img src="{{ url_for('history.media', prediction_id=prediction.id) }}" alt="Processed detection">
+    {% else %}
+      <video controls src="{{ url_for('history.media', prediction_id=prediction.id) }}"></video>
+    {% endif %}
+  </div>
+  <div class="panel">
+    <h2>Summary</h2>
+    <dl class="details">
+      <div><dt>With Helmet</dt><dd><span class="badge badge-with-helmet">{{ prediction.helmet_count }}</span></dd></div>
+      <div><dt>Without Helmet</dt><dd><span class="badge badge-without-helmet">{{ prediction.no_helmet_count }}</span></dd></div>
+      <div><dt>Licence</dt><dd><span class="badge badge-licence">{{ prediction.licence_count }}</span></dd></div>
+      <div><dt>Total detections</dt><dd>{{ prediction.total_detections }}</dd></div>
+      <div><dt>Average confidence</dt><dd>{{ "%.1f"|format(prediction.average_confidence * 100) }}%</dd></div>
+      <div><dt>Processing time</dt><dd>{{ "%.2f"|format(prediction.processing_time) }} s</dd></div>
+    </dl>
+    <form method="post" action="{{ url_for('reports.generate') }}">
+      <input type="hidden" name="prediction_id" value="{{ prediction.id }}">
+      <label>Report format
+        <select name="format">
+          <option value="pdf">PDF</option>
+          <option value="xlsx">Excel</option>
+          <option value="csv">CSV</option>
+        </select>
+      </label>
+      <button class="button" type="submit">Download report</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel detections-panel">
+  <h2>Detected objects ({{ prediction.detections|length }})</h2>
+  {% if prediction.detections %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Class</th><th>Confidence</th><th>Bounding Box (x1, y1, x2, y2)</th></tr>
+      </thead>
+      <tbody>
+        {% for det in prediction.detections %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><span class="badge badge-{{ det.class_name|lower|replace(' ', '-') }}">{{ det.class_name }}</span></td>
+          <td>{{ "%.1f"|format(det.confidence * 100) }}%</td>
+          <td><code>[{{ det.x1 }}, {{ det.y1 }}, {{ det.x2 }}, {{ det.y2 }}]</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No individual bounding boxes recorded for this prediction.</p>
+  {% endif %}
+</section>
+{% endblock %}

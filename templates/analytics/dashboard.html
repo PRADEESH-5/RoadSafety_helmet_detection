@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Insights</p>
+    <h1>Analytics</h1>
+  </div>
+  <a class="button secondary" href="{{ url_for('reports.index') }}">Export reports</a>
+</div>
+<section class="stat-grid">
+  <article><span>Total predictions</span><strong>{{ summary.total_predictions }}</strong></article>
+  <article><span>Total detections</span><strong>{{ summary.total_detections }}</strong></article>
+  <article><span>Helmet compliance</span><strong>{{ "%.1f"|format((summary.helmet_count / summary.total_detections * 100) if summary.total_detections else 0) }}%</strong></article>
+  <article><span>Average confidence</span><strong>{{ "%.1f"|format(summary.average_confidence * 100) }}%</strong></article>
+</section>
+<section class="detail-grid" data-analytics-url="{{ url_for('analytics.api') }}">
+  <div class="panel">
+    <h2>Detection classes</h2>
+    <ul id="distribution-list" class="chart-list">
+      {% for name, count in distribution.items() %}
+      <li><span>{{ name }}</span><strong>{{ count }}</strong></li>
+      {% endfor %}
+    </ul>
+    <div id="distribution-bars" class="bar-chart"></div>
+  </div>
+  <div class="panel">
+    <h2>Activity (30 days)</h2>
+    {% if activity %}
+    <div id="activity-list" class="activity-list">
+      {% for row in activity %}
+      <div><span>{{ row.date }}</span><strong>{{ row.predictions }} predictions / {{ row.detections }} detections</strong></div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No activity in this period.</p>
+    {% endif %}
+    <div id="activity-bars" class="bar-chart"></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

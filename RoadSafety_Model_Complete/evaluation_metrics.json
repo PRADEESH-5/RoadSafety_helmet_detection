@@ -1,0 +1,14 @@
+{
+    "model": "YOLO26n",
+    "task": "Helmet Detection",
+    "classes": [
+        "With Helmet",
+        "Without Helmet"
+    ],
+    "evaluation_metrics": {
+        "precision": 0.4921532215580367,
+        "recall": 0.9404761904761905,
+        "mAP50": 0.5085721851743898,
+        "mAP50_95": 0.33929537745997995
+    }
+}

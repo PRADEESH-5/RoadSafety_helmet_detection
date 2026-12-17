@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<section class="auth-card wide">
+  <p class="eyebrow">Audit export</p>
+  <h1>Generate report</h1>
+  <p class="hint">Export all predictions and compliance counts available to your account.</p>
+  <form method="post" action="{{ url_for('reports.generate') }}">
+    <label>Format
+      <select name="format">
+        <option value="pdf">PDF Document (.pdf)</option>
+        <option value="xlsx">Excel Workbook (.xlsx)</option>
+        <option value="csv">CSV Spreadsheet (.csv)</option>
+      </select>
+    </label>
+    <button class="button" type="submit">Generate and download</button>
+  </form>
+</section>
+{% endblock %}

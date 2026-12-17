@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Live Webcam Detection{% endblock %}
+{% block content %}
+<div class="page-heading live-header">
+  <div>
+    <p class="eyebrow">Real-time vision</p>
+    <h1>Live webcam detection</h1>
+  </div>
+  <div class="actions live-toolbar">
+    <select id="live-camera-select" class="live-select" aria-label="Select camera" hidden></select>
+    <button id="live-mirror" class="button secondary small" type="button" aria-pressed="false">Mirror</button>
+    <button id="live-start" class="button" type="button">Start camera</button>
+    <button id="live-stop" class="button secondary" type="button" disabled>Stop</button>
+    <button id="live-save" class="button" type="button" disabled>Save snapshot</button>
+  </div>
+</div>
+
+<section
+  id="live-workspace"
+  class="live-layout"
+  data-frame-url="{{ url_for('live.process_frame') }}"
+  data-history-base="{{ url_for('history.list_predictions') }}"
+>
+  <div class="panel live-feed-card">
+    <div id="live-stage" class="live-stage">
+      <video id="live-video" autoplay playsinline muted hidden></video>
+      <canvas id="live-overlay"></canvas>
+      <canvas id="live-capture-canvas" hidden></canvas>
+
+      <div class="live-hud-top">
+        <span id="live-status" class="hud-pill hud-idle">
+          <span class="hud-dot"></span>
+          <span id="live-status-text">Standby</span>
+        </span>
+        <span id="live-alert-pill" class="hud-pill hud-alert" hidden>Helmet violation detected</span>
+      </div>
+
+      <div id="live-placeholder" class="live-placeholder">
+        <div class="live-placeholder-icon" aria-hidden="true">&#128249;</div>
+        <h3>Camera is ready</h3>
+        <p>Start your webcam for smooth 30–60 FPS video with real-time helmet and licence detection.</p>
+        <button id="live-start-hero" class="button" type="button">Start camera</button>
+      </div>
+    </div>
+
+    <div class="live-stage-footer">
+      <span class="hint">Shortcuts: <strong>Space</strong> to start/stop &middot; <strong>S</strong> to save snapshot</span>
+      <span id="live-resolution" class="hint"></span>
+    </div>
+
+    <div id="live-error" class="flash danger" hidden></div>
+    <div id="live-saved" class="flash success" hidden></div>
+  </div>
+
+  <aside class="panel live-sidebar">
+    <div class="panel-heading">
+      <h2>Live telemetry</h2>
+      <span id="live-fps-badge" class="badge badge-licence">0 FPS</span>
+    </div>
+
+    <div class="live-kpis">
+      <div class="live-kpi kpi-helmet">
+        <span>With Helmet</span>
+        <strong id="count-helmet">0</strong>
+      </div>
+      <div id="kpi-no-helmet-card" class="live-kpi kpi-no-helmet">
+        <span>Without Helmet</span>
+        <strong id="count-no-helmet">0</strong>
+      </div>
+      <div class="live-kpi kpi-licence">
+        <span>Licence</span>
+        <strong id="count-licence">0</strong>
+      </div>
+      <div class="live-kpi">
+        <span>Total objects</span>
+        <strong id="count-total">0</strong>
+      </div>
+    </div>
+
+    <div class="compliance-box">
+      <div class="bar-row-head">
+        <span>Helmet compliance</span>
+        <strong id="live-compliance-text">—</strong>
+      </div>
+      <div class="bar-track">
+        <div id="live-compliance-bar" class="bar-fill helmet" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Speed / accuracy preset</span>
+      <div class="segmented-control segmented-4" role="group" aria-label="Detection speed preset">
+        <button type="button" class="seg-btn active" data-imgsz="256">Turbo (256)</button>
+        <button type="button" class="seg-btn" data-imgsz="320">Fast (320)</button>
+        <button type="button" class="seg-btn" data-imgsz="416">Balanced (416)</button>
+        <button type="button" class="seg-btn" data-imgsz="640">High (640)</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label class="slider-label">
+        <span>Confidence threshold <strong id="live-conf-value">{{ "%.0f"|format(default_confidence * 100) }}%</strong></span>
+        <input id="live-conf-input" type="range" value="{{ default_confidence }}" min="0.05" max="0.95" step="0.05">
+      </label>
+      <label class="slider-label">
+        <span>IoU threshold <strong id="live-iou-value">{{ "%.0f"|format(default_iou * 100) }}%</strong></span>
+        <input id="live-iou-input" type="range" value="{{ default_iou }}" min="0.10" max="0.95" step="0.05">
+      </label>
+    </div>
+
+    <dl class="details compact-details">
+      <div><dt>Display render rate</dt><dd id="live-display-fps">0 FPS</dd></div>
+      <div><dt>AI inference rate</dt><dd id="live-ai-fps">0.0 inf/s</dd></div>
+      <div><dt>Average confidence</dt><dd id="live-confidence">0.0%</dd></div>
+      <div><dt>Inference / RTT</dt><dd id="live-latency">—</dd></div>
+    </dl>
+
+    <div class="live-detections-box">
+      <h3>Current detections</h3>
+      <ul id="live-detections-list" class="live-detections-list">
+        <li class="empty">No active detections.</li>
+      </ul>
+    </div>
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/live.js') }}"></script>
+{% endblock %}

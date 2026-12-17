@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Road Safety Detection{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <span class="brand-mark" aria-hidden="true"></span>
+      RoadSafety<span>AI</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
+    <div class="nav-links">
+      {% set ep = request.endpoint or '' %}
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}
+          <a class="{{ 'active' if ep == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">Overview</a>
+          <a class="{{ 'active' if ep == 'admin.users' }}" href="{{ url_for('admin.users') }}">Users</a>
+          <a class="{{ 'active' if ep == 'admin.predictions' }}" href="{{ url_for('admin.predictions') }}">Predictions</a>
+          <a class="{{ 'active' if ep == 'admin.reports' }}" href="{{ url_for('admin.reports') }}">Reports</a>
+          <a class="{{ 'active' if ep == 'admin.model_info' }}" href="{{ url_for('admin.model_info') }}">Model</a>
+        {% else %}
+          <a class="{{ 'active' if ep == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+          <a class="{{ 'active' if ep == 'prediction.upload' }}" href="{{ url_for('prediction.upload') }}">Detect</a>
+          <a class="{{ 'active' if ep.startswith('live.') }}" href="{{ url_for('live.index') }}">Live</a>
+          <a class="{{ 'active' if ep.startswith('history.') }}" href="{{ url_for('history.list_predictions') }}">History</a>
+          <a class="{{ 'active' if ep.startswith('analytics.') }}" href="{{ url_for('analytics.dashboard') }}">Analytics</a>
+          <a class="{{ 'active' if ep.startswith('reports.') }}" href="{{ url_for('reports.index') }}">Reports</a>
+        {% endif %}
+        <a class="{{ 'active' if ep.startswith('profile.') }}" href="{{ url_for('profile.view') }}">Profile</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+      {% else %}
+        <a class="{{ 'active' if ep == 'main.index' }}" href="{{ url_for('main.index') }}">Home</a>
+        <a class="{{ 'active' if ep == 'auth.login' }}" href="{{ url_for('auth.login') }}">Login</a>
+        <a class="nav-cta" href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>RoadSafetyAI &middot; Automated Helmet Compliance &amp; Licence Detection System</footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

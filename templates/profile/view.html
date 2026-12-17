@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Account</p>
+    <h1>Profile settings</h1>
+  </div>
+</div>
+<section class="detail-grid">
+  <form class="panel" method="post">
+    <h2>Personal details</h2>
+    <input type="hidden" name="action" value="details">
+    <label>Full name<input name="full_name" value="{{ current_user.full_name }}" required></label>
+    <label>Email<input value="{{ current_user.email }}" disabled></label>
+    <label>Phone<input name="phone" value="{{ current_user.phone }}" required></label>
+    <button class="button" type="submit">Save details</button>
+  </form>
+  <form class="panel" method="post">
+    <h2>Change password</h2>
+    <input type="hidden" name="action" value="password">
+    <label>Current password<input type="password" name="current_password" required></label>
+    <label>New password<input type="password" name="new_password" required minlength="8"></label>
+    <label>Confirm password<input type="password" name="confirm_password" required></label>
+    <button class="button" type="submit">Change password</button>
+  </form>
+</section>
+{% endblock %}

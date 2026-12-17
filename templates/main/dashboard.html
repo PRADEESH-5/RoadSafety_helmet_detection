@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Control center</p>
+    <h1>Welcome, {{ current_user.full_name }}</h1>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{{ url_for('live.index') }}">Live webcam</a>
+    <a class="button" href="{{ url_for('prediction.upload') }}">New detection</a>
+  </div>
+</div>
+
+<section class="stat-grid">
+  <article><span>Predictions</span><strong>{{ summary.total_predictions }}</strong></article>
+  <article><span>Detections</span><strong>{{ summary.total_detections }}</strong></article>
+  <article><span>Without helmets</span><strong>{{ summary.no_helmet_count }}</strong></article>
+  <article><span>Average confidence</span><strong>{{ "%.1f"|format(summary.average_confidence * 100) }}%</strong></article>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <h2>Recent predictions</h2>
+    <a href="{{ url_for('history.list_predictions') }}">View all</a>
+  </div>
+  {% if recent_predictions %}
+  <div class="table-wrap">
+    <table id="recent-predictions-table">
+      <thead>
+        <tr><th>File</th><th>Type</th><th>Helmet</th><th>No helmet</th><th>Detections</th><th>Date</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for prediction in recent_predictions %}
+        <tr>
+          <td>{{ prediction.original_filename }}</td>
+          <td><span class="badge badge-licence">{{ prediction.media_type|capitalize }}</span></td>
+          <td><span class="badge badge-with-helmet">{{ prediction.helmet_count }}</span></td>
+          <td><span class="badge badge-without-helmet">{{ prediction.no_helmet_count }}</span></td>
+          <td>{{ prediction.total_detections }}</td>
+          <td>{{ prediction.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><a class="button small secondary" href="{{ url_for('history.detail', prediction_id=prediction.id) }}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No predictions yet. Start your first detection or open the live webcam.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

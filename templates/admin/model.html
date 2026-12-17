@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Model & Diagnostics{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Administration</p>
+    <h1>Model &amp; diagnostics</h1>
+  </div>
+  <form method="post" action="{{ url_for('admin.sync_model_metrics') }}">
+    <button class="button" type="submit">Sync evaluation metrics</button>
+  </form>
+</div>
+
+{% include "admin/_tabs.html" %}
+
+<section class="detail-grid">
+  <div class="panel">
+    <h2>YOLO model metadata</h2>
+    {% if model %}
+    <dl class="details">
+      <div><dt>Name</dt><dd>{{ model.model_name }}</dd></div>
+      <div><dt>Version</dt><dd>{{ model.model_version or 'N/A' }}</dd></div>
+      <div><dt>Classes</dt><dd>{{ model.classes|join(', ') }}</dd></div>
+      <div><dt>Epochs / Input size</dt><dd>{{ model.training_epochs or 'N/A' }} / {{ model.image_size or 'N/A' }}</dd></div>
+      <div><dt>Precision</dt><dd>{{ "%.2f%%"|format(model.precision * 100) if model.precision is not none else 'Not synced' }}</dd></div>
+      <div><dt>Recall</dt><dd>{{ "%.2f%%"|format(model.recall * 100) if model.recall is not none else 'Not synced' }}</dd></div>
+      <div><dt>mAP@50</dt><dd>{{ "%.2f%%"|format(model.map50 * 100) if model.map50 is not none else 'Not synced' }}</dd></div>
+      <div><dt>mAP@50–95</dt><dd>{{ "%.2f%%"|format(model.map50_95 * 100) if model.map50_95 is not none else 'Not synced' }}</dd></div>
+    </dl>
+    {% else %}
+    <p class="empty">No model metadata record found. Click "Sync evaluation metrics" to populate it.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Runtime &amp; storage</h2>
+    <dl class="details">
+      <div><dt>Weights loaded</dt><dd><span class="badge {{ 'badge-with-helmet' if model_health.loaded else 'badge-without-helmet' }}">{{ 'Loaded' if model_health.loaded else 'Unavailable' }}</span></dd></div>
+      <div><dt>Model path</dt><dd><code>{{ model_health.path }}</code></dd></div>
+      {% for label, info in storage.items() %}
+      <div><dt>{{ label }}</dt><dd>{{ info.files }} file(s) &middot; {{ info.size_mb }} MB</dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
+
+<section class="panel detections-panel">
+  <h2>Recent application logs</h2>
+  {% if log_lines %}
+  <pre class="log-viewer">{% for line in log_lines %}{{ line }}
+{% endfor %}</pre>
+  {% else %}
+  <p class="empty">No log entries recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

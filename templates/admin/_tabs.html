@@ -1,0 +1,7 @@
+<nav class="admin-tabs" aria-label="Admin sections">
+  <a class="admin-tab {{ 'active' if active_tab == 'overview' }}" href="{{ url_for('admin.dashboard') }}">Overview</a>
+  <a class="admin-tab {{ 'active' if active_tab == 'users' }}" href="{{ url_for('admin.users') }}">Users</a>
+  <a class="admin-tab {{ 'active' if active_tab == 'predictions' }}" href="{{ url_for('admin.predictions') }}">Predictions audit</a>
+  <a class="admin-tab {{ 'active' if active_tab == 'reports' }}" href="{{ url_for('admin.reports') }}">Reports</a>
+  <a class="admin-tab {{ 'active' if active_tab == 'model' }}" href="{{ url_for('admin.model_info') }}">Model &amp; diagnostics</a>
+</nav>

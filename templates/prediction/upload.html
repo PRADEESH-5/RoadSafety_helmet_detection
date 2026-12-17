@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Run Detection{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Inference</p>
+    <h1>Run a detection</h1>
+  </div>
+  <a class="button secondary" href="{{ url_for('live.index') }}">Switch to live webcam</a>
+</section>
+<section class="panel form-panel">
+  <form id="prediction-form" method="post" enctype="multipart/form-data">
+    <label>Image or video<input id="media-input" type="file" name="media" accept="image/*,video/*" required></label>
+    <div id="media-preview" class="media-preview" hidden></div>
+    <div class="form-grid">
+      <label>Confidence <input type="number" name="confidence" value="0.25" min="0.05" max="1" step="0.05"></label>
+      <label>IoU threshold <input type="number" name="iou" value="0.45" min="0.05" max="1" step="0.05"></label>
+      <label>Video frame stride <input type="number" name="frame_stride" value="2" min="1" max="30"></label>
+    </div>
+    <p class="hint">Images: JPG, PNG, BMP, or WebP. Videos: MP4, AVI, MOV, MKV, or WebM. Maximum video size: 200 MB.</p>
+    <button id="submit-prediction" class="button" type="submit">Process media</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+{% endblock %}

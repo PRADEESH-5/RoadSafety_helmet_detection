@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Manage Users Reports{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Administration</p>
+    <h1>Users &amp; system reports</h1>
+  </div>
+</div>
+
+{% include "admin/_tabs.html" %}
+
+<section class="panel admin-create-card">
+  <h2>Generate user report</h2>
+  <form class="filter admin-filter" method="post" action="{{ url_for('admin.generate_user_report') }}">
+    <label>Target user
+      <select name="user_id">
+        <option value="">All users (system-wide)</option>
+        {% for u in users %}
+        <option value="{{ u.id }}" {{ 'selected' if selected_user_id == u.id }}>
+          {{ u.full_name }} ({{ u.email }} &middot; {{ user_prediction_counts.get(u.id, 0) }} pred)
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Format
+      <select name="format">
+        <option value="pdf">PDF (.pdf)</option>
+        <option value="xlsx">Excel (.xlsx)</option>
+        <option value="csv">CSV (.csv)</option>
+      </select>
+    </label>
+    <button class="button small" type="submit">Generate report</button>
+  </form>
+</section>
+
+<form class="filter admin-filter" method="get">
+  <label>Search report filename
+    <input type="search" name="q" value="{{ q }}" placeholder="e.g. alice, all-users...">
+  </label>
+  <label>Format
+    <select name="format">
+      <option value="">All formats</option>
+      <option value="pdf" {{ 'selected' if fmt_filter == 'pdf' }}>PDF</option>
+      <option value="xlsx" {{ 'selected' if fmt_filter == 'xlsx' }}>Excel</option>
+      <option value="csv" {{ 'selected' if fmt_filter == 'csv' }}>CSV</option>
+    </select>
+  </label>
+  <button class="button small" type="submit">Filter</button>
+  {% if q or fmt_filter %}
+    <a class="button small secondary" href="{{ url_for('admin.reports') }}">Reset</a>
+  {% endif %}
+</form>
+
+<section class="panel">
+  <div class="panel-heading">
+    <h2>Saved report files ({{ saved_reports|length }})</h2>
+  </div>
+  {% if saved_reports %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Filename</th><th>Format</th><th>Size</th><th>Generated</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for report in saved_reports %}
+        <tr>
+          <td><code>{{ report.filename }}</code></td>
+          <td><span class="badge badge-licence">{{ report.format|upper }}</span></td>
+          <td>{{ report.size_kb }} KB</td>
+          <td>{{ report.modified_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <div class="actions">
+              <a class="button small secondary" href="{{ url_for('admin.download_report', fmt=report.format, filename=report.filename) }}">Download</a>
+              <form method="post" action="{{ url_for('admin.delete_report', fmt=report.format, filename=report.filename) }}" onsubmit="return confirm('Delete this report file?')">
+                <button class="button small danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No generated report files found.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}RoadSafetyAI — Helmet & Licence Detection{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <div class="hero-badge">YOLO26n Vision &middot; Helmet Compliance Detector</div>
+    <h1>Detect <span>helmet compliance</span> in real time.</h1>
+    <p class="hero-lead">
+      RoadSafetyAI is an end-to-end computer-vision platform for traffic helmet compliance monitoring.
+      Analyze uploaded images, frame-strided videos, or live webcam streams, inspect per-object
+      bounding boxes, and export audit-ready reports.
+    </p>
+    <div class="actions">
+      {% if authenticated %}
+        <a class="button" href="{{ url_for('live.index') }}">Open live webcam</a>
+        <a class="button lime" href="{{ url_for('prediction.upload') }}">Run detection</a>
+        <a class="button secondary" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+      {% else %}
+        <a class="button" href="{{ url_for('auth.register') }}">Create account</a>
+        <a class="button secondary" href="{{ url_for('auth.login') }}">Sign in</a>
+      {% endif %}
+    </div>
+    <div class="hero-highlights">
+      <span><strong>94.05%</strong> Recall</span>
+      <span><strong>30–60 FPS</strong> live render</span>
+      <span><strong>PDF / XLSX / CSV</strong> exports</span>
+    </div>
+  </div>
+
+  <div class="vision-showcase" aria-label="Detection preview illustration">
+    <div class="vision-showcase-bar">
+      <span>STREAM: CAM_01 &middot; 640&times;640</span>
+      <span>MODEL: best.pt (v2.0)</span>
+    </div>
+    <div class="vision-canvas-mock">
+      <div class="mock-box box-helmet"><span>With Helmet 94%</span></div>
+      <div class="mock-box box-violation"><span>Without Helmet 91%</span></div>
+    </div>
+    <div class="vision-class-pills">
+      <span class="badge badge-with-helmet">With Helmet</span>
+      <span class="badge badge-without-helmet">Without Helmet</span>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <p class="eyebrow">Model validation</p>
+    <h2>Trained &amp; evaluated on combined helmet imagery</h2>
+    <p>Trained with Ultralytics YOLO26n at 640&times;640 resolution over 30 epochs for high-recall helmet compliance detection.</p>
+  </div>
+  <div class="metrics-grid">
+    <article class="metric-card">
+      <span>Recall</span>
+      <strong>94.05%</strong>
+      <small>Box detection recall</small>
+    </article>
+    <article class="metric-card">
+      <span>mAP@50</span>
+      <strong>50.86%</strong>
+      <small>Mean average precision (IoU 0.50)</small>
+    </article>
+    <article class="metric-card">
+      <span>Precision</span>
+      <strong>49.22%</strong>
+      <small>Box detection precision</small>
+    </article>
+    <article class="metric-card">
+      <span>mAP@50–95</span>
+      <strong>33.93%</strong>
+      <small>Multi-threshold localization</small>
+    </article>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <p class="eyebrow">Workflow</p>
+    <h2>How RoadSafetyAI works</h2>
+    <p>A unified inference, storage, and reporting pipeline built for repeatable traffic safety auditing.</p>
+  </div>
+  <div class="pipeline-grid">
+    <article class="step-card">
+      <div class="step-num">01</div>
+      <h3>Capture or upload media</h3>
+      <p>Submit JPG, PNG, BMP, or WebP photos, process MP4/AVI/MOV/MKV/WebM videos, or stream directly from a webcam.</p>
+    </article>
+    <article class="step-card">
+      <div class="step-num">02</div>
+      <h3>YOLO inference &amp; annotation</h3>
+      <p>A singleton YOLO26n model detects riders with helmets and riders without helmets using tunable confidence and IoU thresholds.</p>
+    </article>
+    <article class="step-card">
+      <div class="step-num">03</div>
+      <h3>History, analytics &amp; exports</h3>
+      <p>Every prediction and bounding box is stored in SQLite for compliance dashboards and one-click PDF, Excel, or CSV downloads.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <p class="eyebrow">Capabilities</p>
+    <h2>Built for end-to-end safety monitoring</h2>
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card">
+      <span class="feature-tag">Media inference</span>
+      <h3>Image &amp; video processing</h3>
+      <p>Annotate static frames and multi-frame traffic clips with configurable confidence, IoU overlap, and video frame stride.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-tag">Real-time</span>
+      <h3>Live webcam studio</h3>
+      <p>Smooth 30–60 FPS video rendering with real-time canvas bounding boxes, speed presets (256–640 px), and snapshot capture.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-tag">Traceability</span>
+      <h3>Saved prediction history</h3>
+      <p>Browse paginated records filtered by media type, stream annotated media, and inspect every detected object's coordinates.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-tag">Insights</span>
+      <h3>Compliance analytics</h3>
+      <p>Track helmet compliance percentages, class distributions, average confidence, and 30-day detection trends via UI and JSON API.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-tag">Reporting</span>
+      <h3>PDF, Excel &amp; CSV exports</h3>
+      <p>Generate formatted ReportLab PDFs, OpenPyXL workbooks, or raw CSV summaries for single predictions or full accounts.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-tag">Security</span>
+      <h3>Private user workspace</h3>
+      <p>PBKDF2-SHA256 authentication, strict per-user record ownership, and session-protected media access.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="stack-panel">
+    <div>
+      <p class="eyebrow">Architecture &amp; academic stack</p>
+      <h2>Modular Flask + PyTorch engineering</h2>
+      <p class="hint">
+        Designed with clean separation across database models, inference services, role-protected blueprints, and an automated 25-test Pytest verification suite.
+      </p>
+    </div>
+    <div class="stack-pills">
+      <span class="stack-pill">Flask 3.0.3</span>
+      <span class="stack-pill">PyTorch 2.3.1</span>
+      <span class="stack-pill">Ultralytics YOLO</span>
+      <span class="stack-pill">OpenCV 4.10</span>
+      <span class="stack-pill">SQLAlchemy + SQLite</span>
+      <span class="stack-pill">Flask-Login</span>
+      <span class="stack-pill">ReportLab PDF</span>
+      <span class="stack-pill">OpenPyXL</span>
+      <span class="stack-pill">Pytest</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

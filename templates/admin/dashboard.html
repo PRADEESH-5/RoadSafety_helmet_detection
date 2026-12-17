@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Administration{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">System console</p>
+    <h1>Administration</h1>
+  </div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('reports.generate') }}">
+      <input type="hidden" name="format" value="pdf">
+      <button class="button secondary" type="submit">Export all (PDF)</button>
+    </form>
+    <a class="button" href="{{ url_for('admin.users') }}">Manage users</a>
+  </div>
+</div>
+
+{% include "admin/_tabs.html" %}
+
+<section class="stat-grid">
+  <article>
+    <span>Registered users</span>
+    <strong>{{ users_count }}</strong>
+    <small class="hint">{{ active_users }} active &middot; {{ admin_count }} admin(s)</small>
+  </article>
+  <article>
+    <span>Total predictions</span>
+    <strong>{{ predictions_count }}</strong>
+    <small class="hint">{{ summary.total_detections }} total detections</small>
+  </article>
+  <article>
+    <span>Helmet compliance</span>
+    <strong>{{ "%.1f"|format((summary.helmet_count / (summary.helmet_count + summary.no_helmet_count) * 100) if (summary.helmet_count + summary.no_helmet_count) else 0) }}%</strong>
+    <small class="hint">{{ summary.no_helmet_count }} violation(s) logged</small>
+  </article>
+  <article>
+    <span>Model status</span>
+    <strong>{{ 'Loaded' if model_health.loaded else 'Offline' }}</strong>
+    <small class="hint">{{ model_health.task|default('detect')|capitalize }} &middot; {{ model.classes|length if model else 3 }} classes</small>
+  </article>
+</section>
+
+<section class="detail-grid">
+  <div class="panel">
+    <div class="panel-heading">
+      <h2>System class distribution</h2>
+      <a href="{{ url_for('admin.model_info') }}">Model details</a>
+    </div>
+    {% set max_cls = [distribution.values()|max, 1]|max %}
+    <div class="bar-chart">
+      {% for name, count in distribution.items() %}
+      {% set tone = 'helmet' if name == 'With Helmet' else ('no-helmet' if name == 'Without Helmet' else '') %}
+      <div class="bar-row">
+        <div class="bar-row-head">
+          <span>{{ name }}</span>
+          <strong>{{ count }}</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill {{ tone }}" style="width: {{ (count / max_cls * 100)|round(0)|int }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <h2>Recent system activity</h2>
+      <a href="{{ url_for('admin.predictions') }}">Audit all</a>
+    </div>
+    {% if recent_predictions %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>User</th><th>File</th><th>Detections</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for pred in recent_predictions %}
+          <tr>
+            <td>{{ pred.user.full_name if pred.user else 'User #' ~ pred.user_id }}</td>
+            <td>{{ pred.original_filename }}</td>
+            <td>
+              <span class="badge badge-with-helmet">{{ pred.helmet_count }}</span>
+              <span class="badge badge-without-helmet">{{ pred.no_helmet_count }}</span>
+            </td>
+            <td><a class="button small secondary" href="{{ url_for('history.detail', prediction_id=pred.id) }}">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">No predictions recorded across the system yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

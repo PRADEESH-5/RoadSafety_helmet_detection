@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+venv/
+env/
+ENV/
+
+# Environment
+.env
+*.env
+!.env.example
+
+# Model weights (large binary)
+models/*.pt
+models/*.pkl
+
+# Database
+database/*.db
+*.sqlite3
+
+# Uploads / reports / logs
+uploads/originals/*
+uploads/processed/*
+!uploads/originals/.gitkeep
+!uploads/processed/.gitkeep
+reports/pdf/*
+reports/excel/*
+reports/csv/*
+!reports/pdf/.gitkeep
+!reports/excel/.gitkeep
+!reports/csv/.gitkeep
+logs/*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+
+touch uploads/originals/.gitkeep
+touch uploads/processed/.gitkeep
+touch reports/pdf/.gitkeep
+touch reports/excel/.gitkeep
+touch reports/csv/.gitkeep

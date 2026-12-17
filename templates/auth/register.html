@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Onboarding</p>
+  <h1>Create account</h1>
+  <form method="post">
+    <label>Full name<input name="full_name" required minlength="2" placeholder="Alex Rider"></label>
+    <label>Email<input type="email" name="email" required placeholder="alex@example.com"></label>
+    <label>Phone<input name="phone" required minlength="7" placeholder="9876543210"></label>
+    <label>Password<input type="password" name="password" required minlength="8" placeholder="Min 8 chars, mixed case, number & symbol"></label>
+    <label>Confirm password<input type="password" name="confirm_password" required placeholder="Re-enter password"></label>
+    <button class="button" type="submit">Register</button>
+  </form>
+  <p class="hint">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</section>
+{% endblock %}
