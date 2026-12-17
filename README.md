@@ -23,6 +23,12 @@ A Flask + Ultralytics YOLO academic web application for detecting helmet complia
 - `scripts/` — CLI utilities for model verification, DB initialization, admin creation, and detection tests
 - `tests/` — Pytest suite
 
+## Documentation
+
+- [Setup & Installation Guide](USER_SETUP.md)
+- [User & Administrator Manual](USER_MANUAL.md)
+- [Project Abstract](PROJECT_ABSTRACT.md)
+
 ## Setup
 
 1. Activate the virtual environment and install dependencies (if not already done):
